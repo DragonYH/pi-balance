@@ -25,6 +25,10 @@ const en: Record<string, string> = {
   menu_refresh: "Refresh",
   menu_back: "Back",
   menu_display: "Display",
+  menu_checking: "checking",
+  menu_scanning: "Scanning providers… (select to restart)",
+  menu_rescan: "Rescan providers",
+  menu_hint: "↑/↓ move · Enter select/toggle · Esc close",
 
   // ── Provider descriptions ──
   desc_apizn: "APIZN account balance / API key quota",

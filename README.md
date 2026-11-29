@@ -136,7 +136,7 @@ You can also use command arguments directly:
 - **Provider display toggles** are saved by the `/balance` menu and apply on the next refresh.
 - **Custom Sub2Api providers** are discovered from your pi model configuration (`~/.pi/agent/models.json`) and can be enabled/disabled individually from the main menu or `/balance sub2api`. Use `/balance sub2api rescan` after changing model configuration.
 - **OpenAI Codex usage** is shown only while the active model provider is `openai-codex`. The extension first reuses pi's Codex subscription auth headers and can fall back to `codex app-server --listen stdio://` when available; the CLI fallback can be toggled in the `/balance` menu.
-- The menu caches support states intelligently: expanding/collapsing providers is instant (no recomputation), while config changes trigger automatic refresh.
+- In Pi's TUI, the menu stays open and preserves the cursor when expanding providers or changing toggles. Balance requests and Sub2Api discovery run in the background; Esc closes the menu immediately and cancels its scan. Support checks run on open or **Refresh**, not on every toggle. RPC clients retain the standard selection dialogs.
 - Dedicated provider balance APIs are tried first; generic Sub2Api `/usage` endpoints are used as a fallback.
 - Network requests time out quickly and failures are hidden from the status bar instead of interrupting your session.
 
@@ -181,7 +181,8 @@ pi-balance/
 │   ├── types.ts                   # Type definitions and constants
 │   ├── config.ts                  # Config load/persist/toggle
 │   ├── utils.ts                   # Helpers (fetch, JSON, type guards)
-│   ├── menu.ts                    # Dynamic menu builder with caching
+│   ├── menu.ts                    # Balance menu state and support checks
+│   ├── menu-ui.ts                 # Persistent TUI menu / RPC selection fallback
 │   └── providers/
 │       ├── types.ts               # BalanceProvider interface
 │       ├── registry.ts            # Singleton provider registry

@@ -155,6 +155,15 @@ export default function (pi: ExtensionAPI) {
     void refreshBalance(true);
   };
 
+  // Menu changes persist synchronously, but never wait for remote balance APIs.
+  const applyMenuConfig = async (nextConfig: BalanceConfig) => {
+    config = nextConfig;
+    persistConfig(pi, config);
+    void refreshBalance().catch((error: unknown) => {
+      currentCtx?.ui.notify(String(error), "error");
+    });
+  };
+
   // ── Command registration ─────────────────────────────────
 
   pi.registerCommand("balance", {
@@ -213,11 +222,7 @@ export default function (pi: ExtensionAPI) {
       // status — show support report
       // menu — open interactive menu (hasUI check)
       if (action === "" && ctx.hasUI) {
-        await openBalanceMenu(pi, ctx, config, async (nextConfig) => {
-          config = nextConfig;
-          persistConfig(pi, config);
-          await refreshBalance();
-        });
+        await openBalanceMenu(pi, ctx, config, applyMenuConfig);
         return;
       }
 
@@ -231,11 +236,7 @@ export default function (pi: ExtensionAPI) {
       if (action === "sub2api") {
         const sub2apiProvider = registry.get("sub2api");
         if (sub2apiProvider?.openCustomSubMenu) {
-          await sub2apiProvider.openCustomSubMenu(pi, ctx, config, async (nextConfig) => {
-            config = nextConfig;
-            persistConfig(pi, config);
-            await refreshBalance();
-          });
+          await sub2apiProvider.openCustomSubMenu(pi, ctx, config, applyMenuConfig);
         }
         return;
       }
@@ -247,11 +248,7 @@ export default function (pi: ExtensionAPI) {
         // Open Sub2Api sub-menu after rescan
         const sub2apiProvider = registry.get("sub2api");
         if (sub2apiProvider?.openCustomSubMenu) {
-          await sub2apiProvider.openCustomSubMenu(pi, ctx, config, async (nextConfig) => {
-            config = nextConfig;
-            persistConfig(pi, config);
-            await refreshBalance();
-          });
+          await sub2apiProvider.openCustomSubMenu(pi, ctx, config, applyMenuConfig);
         }
         return;
       }

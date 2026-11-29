@@ -136,7 +136,7 @@ DeepSeek: ¥49.87
 - **Provider 显示开关** 会由 `/balance` 菜单保存，并在下一次刷新时生效。
 - **自定义 Sub2Api provider** 会从 pi 模型配置中自动探测，并可在主菜单或 `/balance sub2api` 中逐个开启或关闭。修改模型配置后，可使用 `/balance sub2api rescan` 重新扫描。
 - **OpenAI Codex 用量** 仅在当前模型 provider 为 `openai-codex` 时显示。扩展会优先复用 pi 的 Codex 订阅认证 headers，并可在可用时回退到 `codex app-server --listen stdio://`；CLI 回退可在 `/balance` 菜单中开关。
-- 菜单使用智能缓存：展开/折叠 provider 时不会触发任何异步计算，体验即时流畅。
+- Pi TUI 中的菜单会保持打开，展开和切换开关时光标不回到顶部。余额查询及 Sub2Api 探测在后台执行，Esc 可立即关闭菜单并取消扫描。支持状态仅在打开菜单或选择**刷新**时检查，不会每次切换都重查；RPC 客户端保留标准选择框。
 - 优先请求提供商的专用余额接口，获取不到余额时再尝试通用 Sub2Api `/usage` 接口。
 - 网络请求会快速超时；获取失败时状态栏会自动隐藏，不会打断当前会话。
 
@@ -181,7 +181,8 @@ pi-balance/
 │   ├── types.ts                   # 类型定义和常量
 │   ├── config.ts                  # 配置加载/持久化/开关
 │   ├── utils.ts                   # 工具函数（fetch、JSON 解析等）
-│   ├── menu.ts                    # 动态菜单构建与缓存
+│   ├── menu.ts                    # 余额菜单状态与支持检查
+│   ├── menu-ui.ts                 # 常驻 TUI 菜单 / RPC 选择框回退
 │   └── providers/
 │       ├── types.ts               # BalanceProvider 接口定义
 │       ├── registry.ts            # Provider 单例注册表

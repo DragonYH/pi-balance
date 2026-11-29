@@ -68,11 +68,6 @@ export const MAX_ERROR_BODY_CHARS = 600;
 export const JWT_CLAIM_PATH = "https://api.openai.com/auth";
 export const SUB2API_PROBE_CACHE_TTL_MS = 60 * 1000;
 
-export const MENU_UNAVAILABLE_COLOR = "\u001b[90m";
-export const MENU_MUTED_COLOR = "\u001b[90m";
-export const MENU_COLOR_RESET = "\u001b[39m";
-export const MENU_CURRENT_PROVIDER_COLOR = "\u001b[33m";
-
 // ── Codex-specific types ────────────────────────────────────
 export type CodexUsageReport = {
   source: "pi-auth" | "codex-app-server";
@@ -110,11 +105,4 @@ export type RpcResponse = {
   id?: unknown;
   result?: unknown;
   error?: { message?: unknown };
-};
-
-// ── Menu helpers ────────────────────────────────────────────
-export type MenuOption = {
-  label: string;
-  value: string;
-  choice: string;
 };

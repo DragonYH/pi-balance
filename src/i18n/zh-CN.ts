@@ -22,9 +22,13 @@ const zhCN: Record<string, string> = {
   status_not_ready: "未就绪",
 
   // ── 菜单 ──
-  menu_refresh: "Refresh",
-  menu_back: "Back",
-  menu_display: "Display",
+  menu_refresh: "刷新",
+  menu_back: "返回",
+  menu_display: "显示",
+  menu_checking: "检查中",
+  menu_scanning: "正在扫描 provider…（选择可重新扫描）",
+  menu_rescan: "重新扫描 provider",
+  menu_hint: "↑/↓ 移动 · Enter 选择/切换 · Esc 关闭",
 
   // ── Provider 描述 ──
   desc_apizn: "APIZN（API 智纽）账户余额 / API Key 额度",

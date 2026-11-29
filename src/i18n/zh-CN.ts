@@ -27,6 +27,7 @@ const zhCN: Record<string, string> = {
   menu_display: "Display",
 
   // ── Provider 描述 ──
+  desc_apizn: "APIZN（API 智纽）账户余额 / API Key 额度",
   desc_deepseek: "DeepSeek /user/balance 余额",
   desc_moonshot: "Moonshot 余额 / Kimi Code 额度",
   desc_openrouter: "OpenRouter /credits 剩余额度",

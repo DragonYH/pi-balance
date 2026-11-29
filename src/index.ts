@@ -21,6 +21,7 @@ import { t, setLanguage } from "./i18n/index.js";
 // ══════════════════════════════════════════════════════════════
 // Import provider modules to trigger auto-registration
 // ══════════════════════════════════════════════════════════════
+import "./providers/apizn.js";
 import "./providers/deepseek.js";
 import "./providers/moonshot.js";
 import "./providers/openrouter.js";

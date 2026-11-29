@@ -33,7 +33,7 @@ pi-balance is an **extension** for the [pi coding agent](https://github.com/eare
 - ✅ **Auto-detects** your currently active model provider
 - ✅ **Refreshes during tasks** — updates after each model response and once a minute while a task is running (with delta display ▲▼)
 - ✅ **Live updates** on provider/model switch
-- ✅ **Multi-provider support** — DeepSeek, Moonshot/Kimi, OpenRouter, Sub2Api, OpenAI Codex (and compatible APIs)
+- ✅ **Multi-provider support** — APIZN, DeepSeek, Moonshot/Kimi, OpenRouter, Sub2Api, OpenAI Codex (and compatible APIs)
 - ✅ **Zero configuration for balance APIs** — supported balance APIs work from existing model headers
 - ✅ **Graceful fallback** — quietly hides when balance info is unavailable
 - ✅ **i18n support** — English and Simplified Chinese, with `/balance lang <zh-CN|en>` command
@@ -70,6 +70,7 @@ Restart pi. You should see the balance indicator appear in the status bar once y
 
 | Provider | Balance Endpoint | Display |
 |----------|--------------------------|---------|
+| **APIZN (API 智纽)** | `/api/usage/token/`, `/v1/dashboard/billing/{subscription,usage}` | Account balance; explicitly labeled key quota when only that is available |
 | **DeepSeek** | `/user/balance` | Balance in the selected currency (CNY or USD) |
 | **Moonshot** | `/v1/users/me/balance` | ¥ (CNY) available balance |
 | **Kimi Code** | `/v1/usages`, `/usages` | 5-hour and weekly quota remaining, reset countdowns, and enabled booster balance |
@@ -115,6 +116,7 @@ You can also use command arguments directly:
 ```bash
 /balance status
 /balance refresh
+/balance enable apizn
 /balance enable deepseek
 /balance disable moonshot
 /balance toggle codex
@@ -128,6 +130,7 @@ You can also use command arguments directly:
 
 ### Configuration Notes
 
+- **APIZN (API 智纽)** is detected from `apizn` / `apizn-*` / `zn` provider IDs or an `apizn.com` host. The current model's API host, path prefix, and auth headers are reused; no separate login is needed. Account quota is preferred when the key permits it, followed by compatible billing endpoints (which follow the site's account/key statistics setting). If only key quota is available, it is labeled `APIZN Key: $…` or `APIZN Key: ∞` (unlimited key, not unlimited account funds). Units and exchange rates come from the site's public `/api/status`; raw quotas are not dollar amounts. Use `/balance enable apizn` or `/balance disable apizn` to toggle display.
 - **DeepSeek currencies** are grouped separately. The largest nonzero per-currency balance is shown, with a stable currency-code tie break; zero and negative balances stay visible. Set `PI_BALANCE_CNY_RATE` to a finite positive USD-to-CNY rate (for example, `7.2`) to display a selected USD balance in CNY. Different currencies are never added together.
 - **Kimi Code quota** shows the remaining percentage for each available window, for example `Kimi: 5h·56%↺2h30m 7d·80%↺6d`. An enabled booster wallet is shown in CNY with two decimal places. Both `kimi` / `kimi-*` providers and `kimi.com` endpoints are detected; Kimi shares the `moonshot` display toggle. If usage endpoints are unavailable, the standard Moonshot balance endpoint is tried.
 - **Provider display toggles** are saved by the `/balance` menu and apply on the next refresh.
@@ -182,6 +185,7 @@ pi-balance/
 │   └── providers/
 │       ├── types.ts               # BalanceProvider interface
 │       ├── registry.ts            # Singleton provider registry
+│       ├── apizn.ts               # APIZN account balance / key quota
 │       ├── deepseek.ts            # DeepSeek provider
 │       ├── moonshot.ts            # Moonshot/Kimi provider
 │       ├── openrouter.ts          # OpenRouter provider

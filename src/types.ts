@@ -15,6 +15,7 @@ export type FetchContext = {
 
 // ── Provider keys ───────────────────────────────────────────
 export const PROVIDER_KEYS = [
+  "apizn",
   "deepseek",
   "sub2api",
   "codex",

@@ -84,6 +84,24 @@ test("tries the dedicated balance API first and retains generic usage fallback",
   assert.equal(h.status(), "DeepSeek: $12.00");
 });
 
+test("routes APIZN models to the dedicated API before generic usage probes", async (t) => {
+  const h = createHarness(t);
+  h.ctx.model = { ...h.ctx.model!, provider: "apizn", baseUrl: "https://ai.apizn.com/v1" };
+  await h.emit("session_start");
+  assert.deepEqual(h.requests.map(({ url }) => url), [
+    "https://ai.apizn.com/api/status", "https://ai.apizn.com/api/usage/token/",
+  ]);
+  h.requests[0].resolve(Response.json({ success: true, data: {
+    quota_per_unit: 500_000, quota_display_type: "USD",
+  } }));
+  h.requests[1].resolve(Response.json({ code: true, data: {
+    user_quota: { total_available: 6_250_000 },
+  } }));
+  await setImmediate();
+  assert.equal(h.status(), "apizn: $12.50");
+  assert.equal(h.requests.length, 2);
+});
+
 test("refreshes after each assistant response without waiting for agent_end", async (t) => {
   const h = createHarness(t);
   await h.emit("session_start");

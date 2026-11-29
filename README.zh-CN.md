@@ -33,7 +33,7 @@ pi-balance 是 [pi 编码代理](https://github.com/earendil-works/pi-coding-age
 - ✅ **自动识别**当前使用的模型提供商
 - ✅ **任务中自动刷新** —— 每次模型回复完成后更新，任务运行期间每分钟补充刷新（并显示增减 ▲▼）
 - ✅ **切换即更新**—— 切换模型或提供商时立即刷新
-- ✅ **多提供商支持** —— DeepSeek、Moonshot/Kimi、OpenRouter、Sub2Api、OpenAI Codex 及兼容 API
+- ✅ **多提供商支持** —— APIZN（API 智纽）、DeepSeek、Moonshot/Kimi、OpenRouter、Sub2Api、OpenAI Codex 及兼容 API
 - ✅ **余额接口零配置** —— 支持的余额接口可复用模型 headers
 - ✅ **优雅降级** —— 无法获取余额时自动隐藏，不干扰使用
 - ✅ **国际化支持** —— 简体中文与英文，支持 `/balance lang <zh-CN|en>` 切换
@@ -70,6 +70,7 @@ pi install ./
 
 | 提供商 | 余额接口 | 显示内容 |
 |----------|-----------------|----------|
+| **APIZN（API 智纽）** | `/api/usage/token/`、`/v1/dashboard/billing/{subscription,usage}` | 账户余额；仅能获取 Key 额度时明确标注 |
 | **DeepSeek** | `/user/balance` | 所选币种的余额（人民币或美元） |
 | **Moonshot** | `/v1/users/me/balance` | ¥（人民币）可用余额 |
 | **Kimi Code** | `/v1/usages`、`/usages` | 5 小时与每周剩余额度、重置倒计时及已启用的加量钱包余额 |
@@ -115,6 +116,7 @@ DeepSeek: ¥49.87
 ```bash
 /balance status
 /balance refresh
+/balance enable apizn
 /balance enable deepseek
 /balance disable moonshot
 /balance toggle codex
@@ -128,6 +130,7 @@ DeepSeek: ¥49.87
 
 ### 配置说明
 
+- **APIZN（API 智纽）** 会根据 `apizn` / `apizn-*` / `zn` provider ID 或 `apizn.com` 域名自动识别，复用当前模型的 API 地址、路径前缀和认证 headers，无需另行登录。优先读取 Key 允许查询的账户额度，再尝试兼容的 billing 接口（其统计范围由站点的账户/Key 统计设置决定）；若只能获得 Key 额度，会明确显示 `APIZN Key: $…` 或 `APIZN Key: ∞`（表示 Key 不限额，不代表账户余额无限）。单位及汇率读取站点公开的 `/api/status`，不会把原始 quota 数值当作美元。可通过 `/balance enable apizn`、`/balance disable apizn` 开关显示。
 - **DeepSeek 多币种余额** 会按币种分别汇总，显示数值最大的非零余额；数值相同时按币种代码稳定选择，零余额和负余额也会显示。将 `PI_BALANCE_CNY_RATE` 设置为有限正数的美元兑人民币汇率（例如 `7.2`），可将选中的美元余额换算成人民币显示。不同币种的金额不会直接相加。
 - **Kimi Code 额度** 按可用时间窗口显示剩余百分比，例如 `Kimi: 5h·56%↺2h30m 7d·80%↺6d`。已启用的加量钱包以人民币显示，保留两位小数。支持识别 `kimi` / `kimi-*` provider 和 `kimi.com` 接口，与 Moonshot 共用 `moonshot` 显示开关。额度接口不可用时，会尝试标准 Moonshot 余额接口。
 - **Provider 显示开关** 会由 `/balance` 菜单保存，并在下一次刷新时生效。
@@ -182,6 +185,7 @@ pi-balance/
 │   └── providers/
 │       ├── types.ts               # BalanceProvider 接口定义
 │       ├── registry.ts            # Provider 单例注册表
+│       ├── apizn.ts               # APIZN 账户余额 / Key 额度
 │       ├── deepseek.ts            # DeepSeek provider
 │       ├── moonshot.ts            # Moonshot/Kimi provider
 │       ├── openrouter.ts          # OpenRouter provider

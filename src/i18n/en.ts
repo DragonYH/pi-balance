@@ -27,6 +27,7 @@ const en: Record<string, string> = {
   menu_display: "Display",
 
   // ── Provider descriptions ──
+  desc_apizn: "APIZN account balance / API key quota",
   desc_deepseek: "DeepSeek /user/balance balance",
   desc_moonshot: "Moonshot balance / Kimi Code quota",
   desc_openrouter: "OpenRouter /credits remaining credits",
